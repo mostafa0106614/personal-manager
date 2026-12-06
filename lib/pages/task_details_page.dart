@@ -18,7 +18,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.blue,
+        backgroundColor: Colors.deepPurple,
         titleTextStyle: TextStyle(
           color: Colors.white,
           fontSize: 20,
