@@ -40,7 +40,7 @@ class HomePageState extends State<HomePage> {
       ),
       key: scaffoldKey,
       appBar: AppBar(
-        backgroundColor: Colors.blue,
+        backgroundColor: Colors.deepPurple,
         title: Text(
           currentPageAppBar[bottomNavigationIndex],
           style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
