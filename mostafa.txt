@@ -1,3 +1,0 @@
-crtl+shift+l->show shortcuts
-crtl+space->auto complete
-crtl+shift+f->format
