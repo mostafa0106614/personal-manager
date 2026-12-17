@@ -1,36 +1,38 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:test1/data/task_data.dart';
 import 'package:test1/data/user_data.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:test1/providers/task_provider.dart';
 import 'package:test1/pages/add_task_page.dart';
 import 'package:test1/pages/task_details_page.dart';
 
-class HomeContent extends StatefulWidget {
-  final List<TaskData> tasks;
-  final VoidCallback onViewAll;
+class HomePage extends ConsumerStatefulWidget {
 
-  HomeContent({super.key, required this.tasks, required this.onViewAll});
+
+  const HomePage({super.key});
 
   @override
-  State<HomeContent> createState() {
-    return HomeContentState();
+  ConsumerState<HomePage> createState() {
+    return HomePageState();
   }
 }
 
-class HomeContentState extends State<HomeContent> {
+class HomePageState extends ConsumerState<HomePage> {
   Widget emptySpace = SizedBox(height: 10);
 
-  List<TaskData> get tasks => widget.tasks;
 
-  int get totalTasks => tasks.length;
+  int  totalTasks(List<TaskData> tasks) => tasks.length;
 
-  int get completedTasks =>
-      tasks.where((task) => task.isCompleted == true).length;
+  int completedTasks(List<TaskData> tasks) =>
+      tasks.where((task) => task.isCompleted ).length;
 
-  int get remainingTasks =>
-      tasks.where((task) => task.isCompleted == false).length;
+  int remainingTasks(List<TaskData> tasks) =>
+      tasks.where((task) => !task.isCompleted).length;
 
   @override
   Widget build(BuildContext context) {
+  final tasks = ref.watch(tasksProvider);
     return SingleChildScrollView(
       child: Padding(
         padding: const EdgeInsets.all(13.0),
@@ -38,8 +40,8 @@ class HomeContentState extends State<HomeContent> {
           children: [
             _buildWelcomeSection(),
             emptySpace,
-            _buildTaskStatistics(),
-            _buildRecentTasks(),
+            _buildTaskStatistics(tasks),
+            _buildRecentTasks(tasks),
           ],
         ),
       ),
@@ -113,7 +115,7 @@ class HomeContentState extends State<HomeContent> {
     );
   }
 
-  _buildTaskStatistics() {
+  _buildTaskStatistics(List<TaskData> tasks) {
     return Container(
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -122,7 +124,7 @@ class HomeContentState extends State<HomeContent> {
             child: _buildStatisticCard(
               Icons.assignment_rounded,
               Colors.blue,
-              totalTasks,
+              totalTasks(tasks),
               "Total Tasks",
             ),
           ),
@@ -131,7 +133,7 @@ class HomeContentState extends State<HomeContent> {
             child: _buildStatisticCard(
               Icons.check_circle,
               Colors.green,
-              completedTasks,
+              completedTasks(tasks),
               "Completed",
             ),
           ),
@@ -140,7 +142,7 @@ class HomeContentState extends State<HomeContent> {
             child: _buildStatisticCard(
               Icons.access_time_filled_rounded,
               Colors.red,
-              remainingTasks,
+              remainingTasks(tasks),
               "Remaining",
             ),
           ),
@@ -175,7 +177,7 @@ class HomeContentState extends State<HomeContent> {
     );
   }
 
-  _buildRecentTasks() {
+  _buildRecentTasks(List<TaskData> tasks) {
     final recentTasks = tasks.length < 3
         ? tasks
         : tasks.sublist(tasks.length - 3);
@@ -191,8 +193,7 @@ class HomeContentState extends State<HomeContent> {
               ),
               MaterialButton(
                 onPressed: () {
-                  widget.onViewAll();
-                },
+context.go('/tasks');                },
                 child: Row(
                   children: [
                     Text("View All", style: TextStyle(color: Colors.blue)),
@@ -214,14 +215,14 @@ class HomeContentState extends State<HomeContent> {
                   physics: NeverScrollableScrollPhysics(),
                   itemCount: recentTasks.length,
                   itemBuilder: (context, index) =>
-                      _buildRecentTaskCard(recentTasks[index]),
+                      _buildRecentTaskCard(recentTasks[index] , tasks.indexOf(recentTasks[index])),
                 ),
         ],
       ),
     );
   }
 
-  _buildRecentTaskCard(TaskData task) {
+  _buildRecentTaskCard(TaskData task , int taskIndex) {
     return Container(
       child: Row(
         children: [
@@ -230,9 +231,7 @@ class HomeContentState extends State<HomeContent> {
             child: Checkbox(
               value: task.isCompleted,
               onChanged: (value) {
-                setState(() {
-                  task.isCompleted = value!;
-                });
+                ref.read(tasksProvider.notifier).toggleTaskCompletion(taskIndex);
               },
               shape: CircleBorder(),
             ),
@@ -275,7 +274,6 @@ class HomeContentState extends State<HomeContent> {
                         builder: (context) => TaskDetailsPage(task: task),
                       ),
                     );
-                    setState(() {});
                   },
                   child: Row(
                     children: [
@@ -379,9 +377,7 @@ class HomeContentState extends State<HomeContent> {
     );
 
     if (newTask != null) {
-      setState(() {
-        tasks.add(newTask);
-      });
+      ref.read(tasksProvider.notifier).addTask(newTask);
     }
   }
 }
