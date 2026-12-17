@@ -1,33 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:test1/authentication/login_page.dart';
-import 'package:test1/authentication/register_page.dart';
 import 'package:test1/theme/app_theme.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:test1/router/app_router.dart';
 
 void main() {
-  runApp(MyApp());
+  runApp(const ProviderScope(child: MyApp()));
 }
 
 class MyApp extends StatelessWidget {
-   MyApp({super.key});
-  List images = ["assets/image/cat1.png", "assets/image/cat2.png"];
-  int selectedIndex = 0;
-
-
-
-
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.light,
-      home: LoginPage() ,
-      // routes: {
-      //   "router" : (context) => HomePage(),
-      //   "aboutUs" : (context) => AboutUs(),
-      // },
+      routerConfig: AppRouter.router,
     );
   }
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:test1/authentication/login_page.dart';
 import 'package:test1/data/user_data.dart';
+import 'package:go_router/go_router.dart';
 
 class ProfilePage extends StatelessWidget {
   @override
@@ -152,7 +152,7 @@ class ProfilePage extends StatelessWidget {
           height: 50,
           minWidth: double.infinity,
           onPressed: () {
-            Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => LoginPage()));
+        context.go('/login');
           },
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,

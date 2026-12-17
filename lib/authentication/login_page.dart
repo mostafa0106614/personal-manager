@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:test1/authentication/register_page.dart';
-import 'package:test1/home//home_page.dart';
 import 'package:test1/data/user_data.dart';
 import 'package:test1/widgets/custom_password_field.dart';
 import 'package:test1/widgets/custom_text_field.dart';
@@ -103,10 +103,7 @@ class LoginPageState extends State<LoginPage> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       onPressed: () {
         if (formKey.currentState!.validate()) {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (context) => HomePage()),
-          );
+          context.go('/home');
           print("Valid");
         } else {
           print("Not Valid");

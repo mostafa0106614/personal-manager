@@ -1,29 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:test1/providers/task_provider.dart';
 import 'package:test1/data/task_data.dart';
 import 'package:test1/pages/add_task_page.dart';
 import 'package:test1/widgets/task_card.dart';
 
-// TODO Edit page UI
 enum TaskFilter { all, active, completed }
 
-class TasksPage extends StatefulWidget {
-  final List<TaskData> tasks;
+class TasksPage extends ConsumerStatefulWidget {
 
-  TasksPage({super.key, required this.tasks});
+  const TasksPage({super.key});
 
   @override
-  State<TasksPage> createState() {
+  ConsumerState<TasksPage> createState() {
     return TasksPageState();
   }
 }
 
-class TasksPageState extends State<TasksPage> {
-  List<TaskData> get tasks => widget.tasks;
-
+class TasksPageState extends ConsumerState<TasksPage> {
   TaskFilter selectedFilter = TaskFilter.all;
 
   @override
   Widget build(BuildContext context) {
+    final tasks = ref.watch(tasksProvider);
     Widget emptyState = _buildEmptyState("No tasks yet!", showButton: true);
     Widget emptyActiveTaskState = _buildEmptyState(
       "No active tasks!",
@@ -33,11 +32,11 @@ class TasksPageState extends State<TasksPage> {
       "No completed tasks!",
       showButton: false,
     );
-    List<TaskData> filteredTasks = _getFilteredTasks();
-    Widget taskList = _buildTaskList(filteredTasks);
+    List<TaskData> filteredTasks = _getFilteredTasks(tasks);
+    Widget taskList = _buildTaskList(filteredTasks , tasks);
     Widget content;
 
-    if (widget.tasks.isEmpty) {
+    if (tasks.isEmpty) {
       content = emptyState;
     } else if (filteredTasks.isEmpty) {
       if (selectedFilter == TaskFilter.active) {
@@ -99,7 +98,7 @@ class TasksPageState extends State<TasksPage> {
     );
   }
 
-  _buildTaskList(List<TaskData> filteredTasks) {
+  _buildTaskList(List<TaskData> filteredTasks , List<TaskData> tasks ) {
     return Container(
       child: Stack(
         children: [
@@ -112,10 +111,8 @@ class TasksPageState extends State<TasksPage> {
                   task: filteredTasks[index],
                   onDelete: () {
                     final deletedTask = filteredTasks[index];
-                    int indexTasks = tasks.indexOf(deletedTask);
-                    setState(() {
-                      tasks.remove(deletedTask);
-                    });
+                    final indexTasks = tasks.indexOf(deletedTask);
+                    ref.read(tasksProvider.notifier).deleteTask(indexTasks);
 
                     ScaffoldMessenger.of(context)
                       ..hideCurrentSnackBar()
@@ -128,9 +125,7 @@ class TasksPageState extends State<TasksPage> {
                             textColor: Colors.blue,
                             label: "Undo",
                             onPressed: () {
-                              setState(() {
-                                tasks.insert(indexTasks, deletedTask);
-                              });
+                              ref.read(tasksProvider.notifier).restoreTask(indexTasks, deletedTask);
                             },
                           ),
                         ),
@@ -209,9 +204,7 @@ class TasksPageState extends State<TasksPage> {
     );
 
     if (newTask != null) {
-      setState(() {
-        tasks.add(newTask);
-      });
+      ref.read(tasksProvider.notifier).addTask(newTask);
     }
   }
 
@@ -283,7 +276,7 @@ class TasksPageState extends State<TasksPage> {
     );
   }
 
-  _getFilteredTasks() {
+  _getFilteredTasks(List<TaskData> tasks) {
     switch (selectedFilter) {
       case TaskFilter.all:
         return tasks;

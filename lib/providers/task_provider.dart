@@ -33,9 +33,15 @@ class TasksNotifier extends Notifier<List<TaskData>> {
       description: task.description,
       date: task.date,
       priority: task.priority,
-      isCompleted: !task.isCompletedو
+      isCompleted: !task.isCompleted
     );
     updateTask(index, updatedTask);
+  }
+
+  void restoreTask(int index, TaskData task) {
+    final updatedTasks = [...state];
+    updatedTasks.insert(index, task);
+    state = updatedTasks;
   }
 }
 
