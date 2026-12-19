@@ -85,6 +85,8 @@ flutter:
 
   assets:
     - assets/image/
+    - assets/icon/
+    - assets/login_background/
 
 
 

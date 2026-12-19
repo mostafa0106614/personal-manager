@@ -9,6 +9,11 @@ class CustomTextField extends StatelessWidget {
   final TextCapitalization capitalization ;
   final  String? initialTaskValue;
   final Widget? icon;
+  final GlobalKey<FormFieldState>? fieldKey;
+  final void Function(String)? onChanged;
+  final AutovalidateMode validateMode ;
+
+
   const CustomTextField({super.key,
     required this.hintText,
     this.keyboardType = TextInputType.text,
@@ -16,7 +21,10 @@ class CustomTextField extends StatelessWidget {
     this.onSaved,
     this.capitalization = TextCapitalization.none,
     this.initialTaskValue,
-    this.icon
+    this.icon,
+    this.fieldKey,
+    this.onChanged,
+    this.validateMode = AutovalidateMode.onUserInteraction,
   });
 @override
   Widget build(BuildContext context) {
@@ -44,7 +52,8 @@ class CustomTextField extends StatelessWidget {
       keyboardType: keyboardType,
         validator: validator,
       onSaved: onSaved,
-
+      onChanged: onChanged,
+      autovalidateMode: validateMode,
     );
   }
 

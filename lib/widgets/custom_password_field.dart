@@ -7,14 +7,17 @@ class CustomPasswordField extends StatefulWidget {
   final void Function(String?)? onSaved;
   final void Function(String?)? onChange;
   final Widget? icon;
-
+  final GlobalKey<FormFieldState>? fieldKey;
+  final AutovalidateMode validateMode ;
   const CustomPasswordField({
     super.key,
     required this.hintText,
     required this.validator,
     this.onSaved,
     this.onChange,
-    this.icon
+    this.icon,
+    this.fieldKey,
+    this.validateMode = AutovalidateMode.onUserInteraction,
   });
 
   @override
@@ -39,7 +42,7 @@ class _CustomPasswordFieldState extends State<CustomPasswordField> {
         ),
         hintText: widget.hintText,
         suffixIcon: IconButton(
-          icon: Icon(isObscure ? Icons.visibility_off : Icons.visibility),
+          icon: Icon(isObscure ? Icons.visibility_off_outlined : Icons.visibility_outlined),
           onPressed: () {
             setState(() {
               isObscure = !isObscure;
@@ -58,6 +61,7 @@ class _CustomPasswordFieldState extends State<CustomPasswordField> {
       validator: widget.validator,
       onSaved: widget.onSaved,
       onChanged: widget.onChange,
+      autovalidateMode: widget.validateMode,
     );
   }
 }

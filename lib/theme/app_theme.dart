@@ -5,12 +5,12 @@ class AppTheme {
   static final ColorScheme lightColorScheme = ColorScheme.fromSeed(
     seedColor: primaryColor,
     brightness: Brightness.light,
-  );
+  ).copyWith(primary: primaryColor);
 
   static final ColorScheme darkColorScheme = ColorScheme.fromSeed(
     seedColor: primaryColor,
     brightness: Brightness.dark,
-  );
+  ).copyWith(primary: primaryColor);
 
   static final ThemeData lightTheme = ThemeData(
     useMaterial3: true,
@@ -20,7 +20,7 @@ class AppTheme {
       backgroundColor: lightColorScheme.primary,
       foregroundColor: lightColorScheme.onPrimary,
       centerTitle: true,
-    )
+    ),
   );
   static final ThemeData darkTheme = ThemeData(
     useMaterial3: true,
@@ -30,6 +30,6 @@ class AppTheme {
       backgroundColor: darkColorScheme.surface,
       foregroundColor: darkColorScheme.onSurface,
       centerTitle: true,
-    )
+    ),
   );
 }
