@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  static const Color primaryColor = Colors.deepPurple;
+  static const Color primaryColor = Color(0xFF6848CD);
   static final ColorScheme lightColorScheme = ColorScheme.fromSeed(
     seedColor: primaryColor,
     brightness: Brightness.light,
