@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:test1/authentication/login_page.dart';
 import 'package:test1/core/utils/app_toast.dart';
-import 'package:test1/data/user_data.dart';
 import 'package:test1/theme/theme_extensions.dart';
 import 'package:test1/widgets/custom_password_field.dart';
 import 'package:test1/widgets/custom_text_field.dart';
@@ -20,12 +18,9 @@ class RegisterPageState extends State<RegisterPage> {
   bool isLoading = false;
   GlobalKey<FormState> formKey = GlobalKey();
   final confirmPasswordKey = GlobalKey<FormFieldState>();
-  String selectedGender = "male";
   String? userFullName;
 
   String? email;
-
-  String? age;
 
   String? password;
 
@@ -58,7 +53,7 @@ class RegisterPageState extends State<RegisterPage> {
                         height: 65,
                       ),
                       Text(
-                        "Personal Manger",
+                        "Personal Manager",
                         style: TextStyle(color: context.colors.primary),
                       ),
                       emptySpace,
@@ -272,6 +267,7 @@ class RegisterPageState extends State<RegisterPage> {
         email: email!,
         password: password!,
       );
+      if (!mounted) return;
       AppToast.showSuccess(
         context: context,
         message: "Account created successfully",

@@ -46,3 +46,21 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+# Environment variables and sensitive configuration
+.env
+.env.*
+!.env.example
+
+# Android signing credentials
+**/key.properties
+*.jks
+*.keystore
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+
+# Local secrets
+secrets.json
+secrets/
