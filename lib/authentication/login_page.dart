@@ -159,9 +159,7 @@ class LoginPageState extends State<LoginPage> {
         Text("Don't have an account?", style: TextStyle(fontSize: 15)),
         GestureDetector(
           onTap: () {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(builder: (context) => RegisterPage()),
-            );
+            context.pushReplacement('/register');
           },
           child: Text(
             " Sign up",

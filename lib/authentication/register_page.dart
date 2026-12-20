@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:test1/authentication/login_page.dart';
+import 'package:test1/core/utils/app_toast.dart';
 import 'package:test1/data/user_data.dart';
 import 'package:test1/theme/theme_extensions.dart';
 import 'package:test1/widgets/custom_password_field.dart';
 import 'package:test1/widgets/custom_text_field.dart';
+import 'package:test1/services/auth_services.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -13,6 +16,8 @@ class RegisterPage extends StatefulWidget {
 }
 
 class RegisterPageState extends State<RegisterPage> {
+  final AuthServices _authServices = AuthServices();
+  bool isLoading = false;
   GlobalKey<FormState> formKey = GlobalKey();
   final confirmPasswordKey = GlobalKey<FormFieldState>();
   String selectedGender = "male";
@@ -36,56 +41,72 @@ class RegisterPageState extends State<RegisterPage> {
     Widget registerButton = _buildRegisterButton();
     Widget emptySpace = SizedBox(height: 10);
     return Scaffold(
-            body: Form(
-              autovalidateMode: AutovalidateMode.disabled,
-              key: formKey,
-              child: SafeArea(
-                child: SingleChildScrollView(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12.0),
-                    child: Column(
-                      children: [
-                        Column(
-                          children: [
-                            Image.asset('assets/icon/app_logo.png', width: 65, height: 65),
-                            Text("Personal Manger" , style: TextStyle(color: context.colors.primary),),
-                            emptySpace,
-                            emptySpace,
-                            Text("Create your account" , style: TextStyle(fontSize: 30 , fontWeight: FontWeight.w500),),
-                            emptySpace,
-                            Text("A calmer way to plan your day" ,style: TextStyle(fontSize: 14 , color: Colors.grey),),
-                          ],
+      body: Form(
+        autovalidateMode: AutovalidateMode.disabled,
+        key: formKey,
+        child: SafeArea(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: Column(
+                children: [
+                  Column(
+                    children: [
+                      Image.asset(
+                        'assets/icon/app_logo.png',
+                        width: 65,
+                        height: 65,
+                      ),
+                      Text(
+                        "Personal Manger",
+                        style: TextStyle(color: context.colors.primary),
+                      ),
+                      emptySpace,
+                      emptySpace,
+                      Text(
+                        "Create your account",
+                        style: TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.w500,
                         ),
-                        emptySpace,
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            emptySpace,
-                            Text("Full Name"),
-                            fullNameTextField,
-                            emptySpace,
-                            Text("Email address"),
-                            emailTextField,
-                            emptySpace,
-                            Text("Password"),
-                            passwordTextField,
-                            emptySpace,
-                            Text("Confirm Password"),
-                            confirmPasswordTextField,
-                            emptySpace,
-                            termsAndConditionsBox,
-                            emptySpace,
-                            _buildGoToLoginPage(),
-                            emptySpace,
-                          ],
-                        ),
-                            registerButton,
-                      ],
-                    ),
+                      ),
+                      emptySpace,
+                      Text(
+                        "A calmer way to plan your day",
+                        style: TextStyle(fontSize: 14, color: Colors.grey),
+                      ),
+                    ],
                   ),
-                ),
+                  emptySpace,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      emptySpace,
+                      Text("Full Name"),
+                      fullNameTextField,
+                      emptySpace,
+                      Text("Email address"),
+                      emailTextField,
+                      emptySpace,
+                      Text("Password"),
+                      passwordTextField,
+                      emptySpace,
+                      Text("Confirm Password"),
+                      confirmPasswordTextField,
+                      emptySpace,
+                      termsAndConditionsBox,
+                      emptySpace,
+                      _buildGoToLoginPage(),
+                      emptySpace,
+                    ],
+                  ),
+                  registerButton,
+                ],
               ),
             ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -146,7 +167,7 @@ class RegisterPageState extends State<RegisterPage> {
       onChange: (value) {
         password = value;
         if (confirmPasswordKey.currentState?.hasInteractedByUser == true) {
-         confirmPasswordKey.currentState?.validate();
+          confirmPasswordKey.currentState?.validate();
         }
       },
       icon: Icon(Icons.lock_outline),
@@ -167,12 +188,8 @@ class RegisterPageState extends State<RegisterPage> {
       },
       fieldKey: confirmPasswordKey,
       icon: Icon(Icons.lock_outline),
-
     );
   }
-
-
-
 
   _buildtermsAndConditionsCheckBox() {
     return FormField(
@@ -194,7 +211,10 @@ class RegisterPageState extends State<RegisterPage> {
           child: Column(
             children: [
               CheckboxListTile(
-                title: Text("I agree to the Terms and Conditions" ,style: TextStyle(fontSize: 14),),
+                title: Text(
+                  "I agree to the Terms and Conditions",
+                  style: TextStyle(fontSize: 14),
+                ),
                 controlAffinity: ListTileControlAffinity.leading,
                 value: field.value,
                 onChanged: (check) {
@@ -208,7 +228,6 @@ class RegisterPageState extends State<RegisterPage> {
           ),
         );
       },
-
     );
   }
 
@@ -218,40 +237,71 @@ class RegisterPageState extends State<RegisterPage> {
       height: 50,
       child: MaterialButton(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
-        onPressed: () {
-          if (formKey.currentState!.validate()) {
-            formKey.currentState!.save();
-            UserData.username = userFullName;
-            UserData.email = email;
-            UserData.password = password;
-            UserData.age = age;
-            UserData.selectedGender = selectedGender;
-
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(builder: (context) => LoginPage(isRegistered: true,)),
-            );
-            print("Valid");
-          } else {
-            print("Not Valid");
-          }
-        },
-        child: Text("Register" , style: TextStyle(color: Colors.white , fontSize: 16),),
+        onPressed: isLoading ? null : _register,
+        child: isLoading
+            ? SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 2.5,
+                ),
+              )
+            : Text(
+                "Register",
+                style: TextStyle(color: Colors.white, fontSize: 16),
+              ),
         color: context.colors.primary,
+        disabledColor: context.colors.primary,
       ),
     );
+  }
+
+  Future<void> _register() async {
+    if (!formKey.currentState!.validate()) {
+      return;
+    }
+    formKey.currentState!.save();
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      await _authServices.register(
+        name: userFullName!,
+        email: email!,
+        password: password!,
+      );
+      AppToast.showSuccess(
+        context: context,
+        message: "Account created successfully",
+      );
+      context.pushReplacement('/login');
+    } catch (error) {
+      if (!mounted) return;
+      final message = error.toString().replaceFirst('Exception: ', '');
+
+      AppToast.showError(context: context, message: message);
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
   }
 
   _buildGoToLoginPage() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text("Have an account? " ,style: TextStyle(fontSize: 16),),
+        Text("Have an account? ", style: TextStyle(fontSize: 16)),
         GestureDetector(
-          onTap: () {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(builder: (context) => LoginPage()),
-            );
-          },
+          onTap: isLoading
+              ? null
+              : () {
+                  context.pushReplacement('/login');
+                },
           child: Text(
             "Log in",
             style: TextStyle(
