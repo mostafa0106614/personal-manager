@@ -10,7 +10,7 @@ const SplashPage({super.key});
   final authStatus = ref.watch(authProvider);
     return Scaffold(
       body: Center(
-        child: Column(
+        child: SingleChildScrollView(child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Image.asset('assets/icon/app_logo.png', width: 65, height: 65),
@@ -27,7 +27,7 @@ const SplashPage({super.key});
               const SizedBox(height: 15),
               _buildTryAgainButton(ref , context),
             ],],
-        ),
+        )),
       )
     );
   }
@@ -37,7 +37,7 @@ const SplashPage({super.key});
     },
 
     color: context.colors.primary,
-    child: Text("Try Again" , style: TextStyle(color: Colors.white),),
+    child: Text("Try Again" , style: TextStyle(color: context.colors.onPrimary),),
     );
 
   }

@@ -30,6 +30,15 @@ class AuthInterceptor extends Interceptor {
           );
           return;
         }
+        final expectedSessionId = options.extra['expected_session_id'];
+        if (expectedSessionId != null &&
+            JwtUtils.getSessionId(accessToken) != expectedSessionId) {
+          handler.reject(DioException(
+            requestOptions: options,
+            message: 'Session has changed',
+          ));
+          return;
+        }
         if (options.extra['auth_retried'] == true) {
           final previousAuthorization = options.headers['Authorization'];
           final currentSessionId = JwtUtils.getSessionId(accessToken);

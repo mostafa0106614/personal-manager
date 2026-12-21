@@ -1,123 +1,84 @@
 import 'package:flutter/material.dart';
+import 'package:test1/theme/theme_extensions.dart';
 import 'package:test1/data/task_data.dart';
-import 'package:test1/pages/task_details_page.dart';
 
-class TaskCard extends StatefulWidget {
+class TaskCard extends StatelessWidget {
   final TaskData task;
+  final VoidCallback onOpen;
+  final VoidCallback onToggle;
+  final VoidCallback? onDelete;
 
-  final void Function()? onDelete;
+  const TaskCard({
+    super.key,
+    required this.task,
+    required this.onOpen,
+    required this.onToggle,
+    this.onDelete,
+  });
 
-  const TaskCard({super.key, required this.task, required this.onDelete});
-
-  @override
-  State<TaskCard> createState() => _TaskCardState();
-}
-
-class _TaskCardState extends State<TaskCard> {
   @override
   Widget build(BuildContext context) {
-    return _buildTaskCard(widget.task);
-  }
-
-  _buildTaskCard(TaskData tasks) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(15),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
-            blurRadius: 8,
-            offset: Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Transform.scale(
-            scale: 1.3,
-            child: Checkbox(
-              value: tasks.isCompleted,
-              onChanged: (value) {
-                setState(() {
-                  tasks.isCompleted = value!;
-                });
-              },
-              shape: CircleBorder(),
-            ),
-          ),
-
-          Expanded(
-            child: Row(
-              children: [
-                Expanded(
-                  child: Material(
-                    color: Colors.white,
-                    child: InkWell(
-
-                      borderRadius: BorderRadius.circular(15),
-                      onTap: () async{
-                        await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => TaskDetailsPage(task: widget.task),
-                          ),
-                        );
-                        setState(() {
-                        });
-                      },
-                      child: ListTile(
-                        title: Text(
-                          "${tasks.title}",
-                          style: TextStyle(
-                            fontWeight: FontWeight.w400,
-                            fontSize: 15,
-                            decoration: tasks.isCompleted
-                                ? TextDecoration.lineThrough
-                                : TextDecoration.none,
-                            color: tasks.isCompleted
-                                ? Colors.grey
-                                : Colors.black,
-                          ),
-                        ),
-                        subtitle: Row(
-                          children: [
-                            Icon(
-                              Icons.date_range,
-                              color: Colors.grey,
-                              size: 15,
-                            ),
-                            SizedBox(width: 5),
-                            Text(
-                              "${tasks.date.toString().split(" ")[0]}",
-                              style: TextStyle(color: Colors.grey),
-                            ),
-                          ],
-                        ),
+    final colors = Theme.of(context).colorScheme;
+    final priorityColor = switch (task.priority) {
+      Priority.high => colors.error,
+      Priority.medium => context.warningColor,
+      Priority.low => context.successColor,
+    };
+    return Card(
+      elevation: 1,
+      margin: const EdgeInsets.only(bottom: 8),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onOpen,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Row(
+            children: [
+              Checkbox(
+                value: task.isCompleted,
+                onChanged: (_) => onToggle(),
+                shape: const CircleBorder(),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(task.title,
+                      maxLines: 2, overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        decoration: task.isCompleted
+                            ? TextDecoration.lineThrough : null,
+                        color: task.isCompleted
+                            ? colors.onSurfaceVariant : colors.onSurface,
                       ),
                     ),
-                  ),
+                    const SizedBox(height: 4),
+                    Text(task.date.toIso8601String().split('T').first,
+                      style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant)),
+                  ],
                 ),
-                Text(
-                  "${tasks.priority.name[0].toUpperCase() + tasks.priority.name.substring(1)}",
-                  style: TextStyle(
-                    color: tasks.priority == Priority.low
-                        ? Colors.green
-                        : tasks.priority == Priority.medium
-                        ? Colors.orange
-                        : Colors.red,
-                    fontSize: 15,
-                  ),
-                ),
-                SizedBox(width: 10),
+              ),
+              const SizedBox(width: 6),
+              Icon(Icons.flag_outlined, size: 18, color: priorityColor),
+              const SizedBox(width: 4),
+              Text(task.priority.name, style: TextStyle(
+                color: priorityColor, fontSize: 12,
+              )),
+              if (onDelete != null)
                 IconButton(
-                  onPressed: widget.onDelete,
-                  icon: Icon(Icons.delete, color: Colors.red),
+                  tooltip: 'Delete task',
+                  onPressed: onDelete,
+                  icon: Icon(Icons.delete_outline, color: colors.error),
+                )
+              else
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12),
+                  child: Icon(Icons.chevron_right, size: 20),
                 ),
-              ],
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

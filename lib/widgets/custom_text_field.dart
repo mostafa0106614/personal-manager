@@ -9,7 +9,7 @@ class CustomTextField extends StatelessWidget {
   final TextCapitalization capitalization ;
   final  String? initialTaskValue;
   final Widget? icon;
-  final GlobalKey<FormFieldState>? fieldKey;
+  final GlobalKey<FormFieldState<String>>? fieldKey;
   final void Function(String)? onChanged;
   final AutovalidateMode validateMode ;
 
@@ -29,12 +29,13 @@ class CustomTextField extends StatelessWidget {
 @override
   Widget build(BuildContext context) {
     return TextFormField(
+      key: fieldKey,
       initialValue: initialTaskValue,
       textCapitalization: capitalization,
       decoration: InputDecoration(
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.grey.shade400 ,width: 1)
+          borderSide: BorderSide(color: context.colors.outline ,width: 1)
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
@@ -46,7 +47,7 @@ class CustomTextField extends StatelessWidget {
           if (states.contains(WidgetState.focused)) {
             return context.colors.primary;
           }
-          return Colors.grey;
+          return context.colors.onSurfaceVariant;
         }),
       ),
       keyboardType: keyboardType,

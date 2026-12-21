@@ -12,10 +12,10 @@ void main() {
 class MyApp extends ConsumerStatefulWidget {
   const MyApp({super.key});
   @override
-  ConsumerState<MyApp> createState() => MyAppState();
+  ConsumerState<MyApp> createState() => _MyAppState();
   }
 
-class MyAppState extends ConsumerState<MyApp>{
+class _MyAppState extends ConsumerState<MyApp>{
 
 
   @override
@@ -37,7 +37,7 @@ Widget build(BuildContext context ) {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.light,
+      themeMode: ThemeMode.system,
       routerConfig: ref.watch(routerProvider),
     );
   }

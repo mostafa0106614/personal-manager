@@ -43,10 +43,10 @@ class ApiErrorHandler {
 
         case 'user_already_exists':
         case 'email_exists':
-          return "This email is already exists";
+          return "This email already exists";
 
         case 'weak_password':
-          return "Password is t0o weak";
+          return "Password is too weak";
 
         case 'user_not_found':
           return "Invalid email or password";

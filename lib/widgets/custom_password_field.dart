@@ -7,7 +7,7 @@ class CustomPasswordField extends StatefulWidget {
   final void Function(String?)? onSaved;
   final void Function(String?)? onChange;
   final Widget? icon;
-  final GlobalKey<FormFieldState>? fieldKey;
+  final GlobalKey<FormFieldState<String>>? fieldKey;
   final AutovalidateMode validateMode ;
   const CustomPasswordField({
     super.key,
@@ -30,10 +30,11 @@ class _CustomPasswordFieldState extends State<CustomPasswordField> {
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      key: widget.fieldKey,
       obscureText: isObscure,
       decoration: InputDecoration(
         border: OutlineInputBorder(
-          borderSide: BorderSide(color: Colors.grey.shade400, width: 1),
+          borderSide: BorderSide(color: context.colors.outline, width: 1),
           borderRadius: BorderRadius.circular(8)
         ),
         focusedBorder: OutlineInputBorder(
@@ -54,7 +55,7 @@ class _CustomPasswordFieldState extends State<CustomPasswordField> {
         prefixIconColor: WidgetStateColor.resolveWith((states){
           if (states.contains(WidgetState.focused)){
             return context.colors.primary;}
-          return Colors.grey;
+          return context.colors.onSurfaceVariant;
       })
       ),
       keyboardType: TextInputType.visiblePassword,

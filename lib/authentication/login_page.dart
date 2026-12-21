@@ -13,10 +13,10 @@ class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
 
   @override
-  ConsumerState<LoginPage> createState() => LoginPageState();
+  ConsumerState<LoginPage> createState() => _LoginPageState();
 }
 
-class LoginPageState extends ConsumerState<LoginPage> {
+class _LoginPageState extends ConsumerState<LoginPage> {
   final AuthServices _authServices = AuthServices();
   bool isLoading = false;
   GlobalKey<FormState> formKey = GlobalKey();
@@ -45,7 +45,7 @@ class LoginPageState extends ConsumerState<LoginPage> {
                     Text("Personal Manager" , style: TextStyle(color: context.colors.primary),),
                     emptySpace,
                     emptySpace,
-                    Text("Welcome back" , style: TextStyle(fontSize: 30 , fontWeight: FontWeight.w500),),
+                    Text("Welcome back" , style: context.textStyles.headlineMedium,),
                     emptySpace,
                     Text("Sign in to continue" ,style: TextStyle(fontSize: 15),),
                   ],
@@ -88,6 +88,7 @@ class LoginPageState extends ConsumerState<LoginPage> {
   _buildEmailTextField() {
     return CustomTextField(
       hintText: "you@example.com",
+      keyboardType: TextInputType.emailAddress,
       validator: (value) {
         if (value == null || value.isEmpty) {
           return "Email is required";
@@ -135,12 +136,12 @@ onSaved: (userEmail){
           width: 24,
           height: 24,
           child: CircularProgressIndicator(
-            color: Colors.white,
+            color: context.colors.onPrimary,
             strokeWidth: 2.5,
           ),
         ): Text(
           "Log in",
-          style: TextStyle(color: Colors.white, fontSize: 16),
+          style: TextStyle(color: context.colors.onPrimary, fontSize: 16),
         ),
         color: context.colors.primary,
         disabledColor: context.colors.primary,
@@ -181,8 +182,8 @@ onSaved: (userEmail){
   }
 
   _buildGoToRegisterPage() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Wrap(
+      alignment: WrapAlignment.center,
       children: [
         Text("Don't have an account?", style: TextStyle(fontSize: 15)),
         GestureDetector(

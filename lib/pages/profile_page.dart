@@ -6,6 +6,7 @@ import 'package:test1/providers/avatar_provider.dart';
 import 'package:test1/providers/profile_provider.dart';
 import 'package:test1/data/profile_model.dart';
 import 'package:test1/theme/theme_extensions.dart';
+import 'package:test1/widgets/profile_load_status.dart';
 
 class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
@@ -31,21 +32,30 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   bool isLoading = false;
   @override
   Widget build(BuildContext context) {
-    ref.watch(profileProvider);
+    final profileAsync = ref.watch(profileProvider);
     return Stack(
       children: [
         SingleChildScrollView(
           padding: EdgeInsets.only(bottom: 100),
           child: Column(
             children: [
-              _buildProfileHeader(),
+              profileAsync.when(
+                skipLoadingOnReload: false,
+                skipLoadingOnRefresh: false,
+                data: (_) => _buildProfileHeader(),
+                loading: () => const ProfileLoadStatus(),
+                error: (error, _) => ProfileLoadStatus(
+                  error: error,
+                  onRetry: () => ref.invalidate(profileProvider),
+                ),
+              ),
               SizedBox(height: 20),
-              Padding(
+              if (profileAsync.asData != null) Padding(
                 padding: const EdgeInsets.all(15.0),
                 child: Card(
-                  color: Colors.white,
+                  color: context.colors.surfaceContainer,
                   elevation: 6,
-                  shadowColor: Colors.black.withValues(alpha: 0.4),
+                  shadowColor: context.colors.shadow.withValues(alpha: 0.4),
                   child: Padding(
                     padding: EdgeInsetsGeometry.all(10),
                     child: _buildUserInfoCard(),
@@ -64,7 +74,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     return Container(
       clipBehavior: Clip.antiAlias,
       width: double.infinity,
-      height: 260,
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(20)),
       padding: EdgeInsets.all(30),
       child: Column(
@@ -97,34 +106,30 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   ),
             ),
           ),
-          Expanded(
-            child: Column(
+          const SizedBox(height: 12),
+          Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  "${(name)}",
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black,
-                  ),
+                  name,
+                  textAlign: TextAlign.center,
+                  style: context.textStyles.headlineMedium,
                 ),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Row(
                     children: [
-                      Icon(Icons.email, color: Colors.grey),
+                      Icon(Icons.email, color: context.colors.onSurfaceVariant),
                       SizedBox(width: 10),
                       Text(
-                        "${email} ",
-                        style: TextStyle(fontSize: 15, color: Colors.grey),
+                        email,
+                        style: TextStyle(fontSize: 15, color: context.colors.onSurfaceVariant),
                       ),
                     ],
                   ),
                 ),
               ],
-            ),
           ),
         ],
       ),
@@ -134,9 +139,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   _buildUserInfoCard() {
     return Column(
       children: [
-        _buildInfoRow("Full Name", Icons.person, "${(name)}"),
+        _buildInfoRow("Full Name", Icons.person, name),
         SizedBox(height: 15),
-        _buildInfoRow("Email", Icons.email, "${email}"),
+        _buildInfoRow("Email", Icons.email, email),
         SizedBox(height: 15),
         _buildInfoRow(
           "Joined",
@@ -152,21 +157,21 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       padding: const EdgeInsets.only(right: 10.0, left: 10),
       child: Row(
         children: [
-          Icon(icon, color: Colors.grey, size: 30),
+          Icon(icon, color: context.colors.onSurfaceVariant, size: 30),
           SizedBox(width: 15),
           SizedBox(
             width: 90,
             child: Text(
               label,
-              style: TextStyle(fontSize: 17, color: Colors.grey),
+              style: TextStyle(fontSize: 17, color: context.colors.onSurfaceVariant),
             ),
           ),
-          SizedBox(width: 50),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
               value,
               textAlign: TextAlign.start,
-              overflow: TextOverflow.ellipsis,
+              softWrap: true,
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w400),
             ),
           ),
@@ -180,7 +185,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       padding: const EdgeInsets.all(20.0),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.red,
+          color: context.colors.error,
           borderRadius: BorderRadiusGeometry.circular(10),
         ),
         child: MaterialButton(
@@ -192,18 +197,18 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   width: 24,
                   height: 24,
                   child: CircularProgressIndicator(
-                    color: Colors.white,
+                    color: context.colors.onError,
                     strokeWidth: 2.5,
                   ),
                 )
               : Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.logout, color: Colors.white),
+                    Icon(Icons.logout, color: context.colors.onError),
                     SizedBox(width: 10),
                     Text(
                       "Log Out",
-                      style: TextStyle(fontSize: 17, color: Colors.white),
+                      style: TextStyle(fontSize: 17, color: context.colors.onError),
                     ),
                   ],
                 ),

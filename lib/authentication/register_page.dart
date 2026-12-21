@@ -10,14 +10,14 @@ class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
 
   @override
-  State<RegisterPage> createState() => RegisterPageState();
+  State<RegisterPage> createState() => _RegisterPageState();
 }
 
-class RegisterPageState extends State<RegisterPage> {
+class _RegisterPageState extends State<RegisterPage> {
   final AuthServices _authServices = AuthServices();
   bool isLoading = false;
   GlobalKey<FormState> formKey = GlobalKey();
-  final confirmPasswordKey = GlobalKey<FormFieldState>();
+  final confirmPasswordKey = GlobalKey<FormFieldState<String>>();
   String? userFullName;
 
   String? email;
@@ -60,15 +60,12 @@ class RegisterPageState extends State<RegisterPage> {
                       emptySpace,
                       Text(
                         "Create your account",
-                        style: TextStyle(
-                          fontSize: 30,
-                          fontWeight: FontWeight.w500,
-                        ),
+                        style: context.textStyles.headlineMedium,
                       ),
                       emptySpace,
                       Text(
                         "A calmer way to plan your day",
-                        style: TextStyle(fontSize: 14, color: Colors.grey),
+                        style: TextStyle(fontSize: 14, color: context.colors.onSurfaceVariant),
                       ),
                     ],
                   ),
@@ -187,7 +184,7 @@ class RegisterPageState extends State<RegisterPage> {
   }
 
   _buildtermsAndConditionsCheckBox() {
-    return FormField(
+    return FormField<bool>(
       initialValue: false,
       validator: (value) {
         if (value == false) {
@@ -199,7 +196,7 @@ class RegisterPageState extends State<RegisterPage> {
         return Container(
           decoration: BoxDecoration(
             border: Border.all(
-              color: field.hasError ? Colors.red : Colors.white,
+              color: field.hasError ? context.colors.error : context.colors.outlineVariant,
             ),
             borderRadius: BorderRadius.circular(8),
           ),
@@ -211,14 +208,14 @@ class RegisterPageState extends State<RegisterPage> {
                   style: TextStyle(fontSize: 14),
                 ),
                 controlAffinity: ListTileControlAffinity.leading,
-                value: field.value,
+                value: field.value ?? false,
                 onChanged: (check) {
                   field.didChange(check);
                   field.validate();
                 },
               ),
               if (field.hasError)
-                Text(field.errorText!, style: TextStyle(color: Colors.red)),
+                Text(field.errorText!, style: TextStyle(color: context.colors.error)),
             ],
           ),
         );
@@ -238,13 +235,13 @@ class RegisterPageState extends State<RegisterPage> {
                 width: 24,
                 height: 24,
                 child: CircularProgressIndicator(
-                  color: Colors.white,
+                  color: context.colors.onPrimary,
                   strokeWidth: 2.5,
                 ),
               )
             : Text(
                 "Register",
-                style: TextStyle(color: Colors.white, fontSize: 16),
+                style: TextStyle(color: context.colors.onPrimary, fontSize: 16),
               ),
         color: context.colors.primary,
         disabledColor: context.colors.primary,
@@ -288,8 +285,8 @@ class RegisterPageState extends State<RegisterPage> {
   }
 
   _buildGoToLoginPage() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Wrap(
+      alignment: WrapAlignment.center,
       children: [
         Text("Have an account? ", style: TextStyle(fontSize: 16)),
         GestureDetector(

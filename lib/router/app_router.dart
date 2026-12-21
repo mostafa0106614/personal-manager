@@ -6,6 +6,8 @@ import 'package:test1/pages/home_page.dart';
 import 'package:test1/pages/tasks_page.dart';
 import 'package:test1/pages/profile_page.dart';
 import 'package:test1/pages/splash_page.dart';
+import 'package:test1/pages/task_editor_page.dart';
+import 'package:test1/data/task_data.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
 import 'package:test1/providers/auth_provider.dart';
@@ -50,8 +52,14 @@ final routerProvider = Provider<GoRouter>((ref) {
 
     routes: [
       GoRoute(path: '/splash', builder: (context, state) => const SplashPage()),
-      GoRoute(path: '/login', builder: (context, state) => LoginPage()),
-      GoRoute(path: '/register', builder: (context, state) => RegisterPage()),
+      GoRoute(path: '/login', builder: (context, state) => const LoginPage()),
+      GoRoute(path: '/register', builder: (context, state) => const RegisterPage()),
+      GoRoute(
+        path: '/task-editor',
+        builder: (context, state) => TaskEditorPage(
+          task: state.extra is TaskData ? state.extra as TaskData : null,
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return RouterPage(navigationShell: navigationShell);
@@ -59,19 +67,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         branches: [
           StatefulShellBranch(
             routes: [
-              GoRoute(path: '/home', builder: (context, state) => HomePage()),
+              GoRoute(path: '/home', builder: (context, state) => const HomePage()),
             ],
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(path: '/tasks', builder: (context, state) => TasksPage()),
+              GoRoute(path: '/tasks', builder: (context, state) => const TasksPage()),
             ],
           ),
           StatefulShellBranch(
             routes: [
               GoRoute(
                 path: '/profile',
-                builder: (context, state) => ProfilePage(),
+                builder: (context, state) => const ProfilePage(),
               ),
             ],
           ),
