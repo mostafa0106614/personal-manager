@@ -1,14 +1,24 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:test1/core/storage/avatar_storage.dart';
 import 'package:test1/services/auth_services.dart';
 import 'package:test1/core/storage/secure_storage.dart';
 import 'package:dio/dio.dart';
+import 'package:test1/core/storage/profile_storage.dart';
 
 enum AuthStatus { loading, authenticated, unauthenticated, offline, error }
 
 class AuthNotifier extends Notifier<AuthStatus> {
+  int _sessionGeneration = 0; // 0 start | 1 login | 1 Request to retrieve profile | 2 logout | 3 login again
+  int get sessionGeneration => _sessionGeneration;
+
+  bool _isLoggingOut = false;
+  bool get isLoggingOut => _isLoggingOut;
+
   void setAuthenticated() {
+    _sessionGeneration++;
     state = AuthStatus.authenticated;
   }
+
   final AuthServices _authServices = AuthServices();
   @override
   AuthStatus build() {
@@ -23,6 +33,11 @@ class AuthNotifier extends Notifier<AuthStatus> {
       final refreshToken = await SecureStorage.getRefreshToken();
       if ((accessToken == null || accessToken.isEmpty) &&
           (refreshToken == null || refreshToken.isEmpty)) {
+        try {
+          await ProfileStorage.deleteProfile();
+        } finally {
+          await AvatarStorage.deleteAvatar();
+        }
         state = AuthStatus.unauthenticated;
         return;
       }
@@ -31,6 +46,11 @@ class AuthNotifier extends Notifier<AuthStatus> {
         state = AuthStatus.authenticated;
       } else {
         await SecureStorage.deleteTokens();
+        try{
+          await SecureStorage.deleteTokens();
+        }finally{
+          await AvatarStorage.deleteAvatar();
+        }
         state = AuthStatus.unauthenticated;
       }
     } on DioException catch (error) {
@@ -48,10 +68,27 @@ class AuthNotifier extends Notifier<AuthStatus> {
       state = AuthStatus.error;
     }
   }
-Future<void> logout()async{
-  await _authServices.logout();
-  state = AuthStatus.unauthenticated;
-}
+
+  Future<void> logout() async {
+    if (isLoggingOut) return;
+    _isLoggingOut = true;
+    _sessionGeneration++;
+    try {
+      await _authServices.logout();
+
+      try {
+        await ProfileStorage.deleteProfile();
+      } finally {
+        try {
+          await AvatarStorage.deleteAvatar();
+        } finally {
+          state = AuthStatus.unauthenticated;
+        }
+      }
+    } finally {
+      _isLoggingOut = false;
+    }
+  }
 }
 
 final authProvider = NotifierProvider<AuthNotifier, AuthStatus>(

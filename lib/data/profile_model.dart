@@ -22,4 +22,13 @@ class ProfileModel {
       createdAt: DateTime.parse(json['created_at']),
     );
   }
+  Map<String , dynamic>toJson(){
+    return {
+      "id" : id,
+      "name" : name,
+      "email" : email,
+      "avatar_url" : avatarUrl,
+      "created_at" : createdAt.toIso8601String()
+    };
+  }
 }
