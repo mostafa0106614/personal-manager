@@ -48,6 +48,10 @@ class AuthNotifier extends Notifier<AuthStatus> {
       state = AuthStatus.error;
     }
   }
+Future<void> logout()async{
+  await _authServices.logout();
+  state = AuthStatus.unauthenticated;
+}
 }
 
 final authProvider = NotifierProvider<AuthNotifier, AuthStatus>(

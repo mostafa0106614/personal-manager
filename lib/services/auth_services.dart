@@ -44,75 +44,88 @@ class AuthServices {
       );
       return response;
     } on DioException catch (error) {
-
       throw Exception(ApiErrorHandler.handle(error));
     }
   }
 
-  Future<bool> validateSession() async {
-  final accessToken = await SecureStorage.getAccessToken();
-  if(accessToken == null || accessToken.isEmpty){
-    return await refreshSession();
+  Future<void> logout() async {
+    final accessToken = await SecureStorage.getAccessToken();
+
+      try {
+    if (accessToken != null && accessToken.isNotEmpty) {
+        await _dio.post(
+          '/auth/v1/logout',
+          queryParameters: {'scope': 'local'},
+          options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        );
+      }
+      } on DioException   {
+
+      }finally{
+        await SecureStorage.deleteTokens();
+      }
+
   }
-  try{
+
+  Future<bool> validateSession() async {
+    final accessToken = await SecureStorage.getAccessToken();
+    if (accessToken == null || accessToken.isEmpty) {
+      return await refreshSession();
+    }
+    try {
       await _dio.get(
         '/auth/v1/user',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken',}),
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
       );
 
       return true;
-    }on DioException catch (error){
-    final data = error.response?.data;
-    final statusCode = error.response?.statusCode;
-    final errorCode = data is Map<String, dynamic>
-        ? data['error_code'] ?? data['code']
-        : null;
+    } on DioException catch (error) {
+      final data = error.response?.data;
+      final statusCode = error.response?.statusCode;
+      final errorCode = data is Map<String, dynamic>
+          ? data['error_code'] ?? data['code']
+          : null;
 
-    if (statusCode == 401 ||
-        (statusCode == 403 && errorCode == 'bad_jwt')) {
-      return await refreshSession();
+      if (statusCode == 401 || (statusCode == 403 && errorCode == 'bad_jwt')) {
+        return await refreshSession();
+      }
+
+      rethrow;
     }
-
-    rethrow;
   }
 
-  }
   Future<bool> refreshSession() async {
-final refreshToken = await SecureStorage.getRefreshToken();
-if (refreshToken == null || refreshToken.isEmpty) {
-  return false;
-}
-try{
-  final response =  await _dio.post<Map<String , dynamic>>(
-    '/auth/v1/token',
-    queryParameters: {
-      'grant_type' : 'refresh_token',
-    },
-    data: {
-      'refresh_token' : refreshToken
-  }
-  );
-  final newAccessToken = response.data?['access_token'];
-  final newRefreshToken = response.data?['refresh_token'];
-  await SecureStorage.saveTokens(
-    accessToken: newAccessToken,
-    refreshToken: newRefreshToken,
-  );
-  return true;
-}on DioException catch (error){
-  final data = error.response?.data;
-  if (data is Map<String , dynamic>){
-    final errorCode = data['error_code'] ?? data['code'];
-
-    switch (errorCode) {
-      case 'refresh_token_not_found':
-      case 'refresh_token_already_used':
-      case 'session_not_found':
-      case 'session_expired':
-        return false;
+    final refreshToken = await SecureStorage.getRefreshToken();
+    if (refreshToken == null || refreshToken.isEmpty) {
+      return false;
     }
-  }
-  rethrow;
-}
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/auth/v1/token',
+        queryParameters: {'grant_type': 'refresh_token'},
+        data: {'refresh_token': refreshToken},
+      );
+      final newAccessToken = response.data?['access_token'];
+      final newRefreshToken = response.data?['refresh_token'];
+      await SecureStorage.saveTokens(
+        accessToken: newAccessToken,
+        refreshToken: newRefreshToken,
+      );
+      return true;
+    } on DioException catch (error) {
+      final data = error.response?.data;
+      if (data is Map<String, dynamic>) {
+        final errorCode = data['error_code'] ?? data['code'];
+
+        switch (errorCode) {
+          case 'refresh_token_not_found':
+          case 'refresh_token_already_used':
+          case 'session_not_found':
+          case 'session_expired':
+            return false;
+        }
+      }
+      rethrow;
+    }
   }
 }

@@ -1,43 +1,50 @@
 import 'package:flutter/material.dart';
 import 'package:test1/data/user_data.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:test1/providers/auth_provider.dart';
+import 'package:test1/core/utils/app_toast.dart';
 
-class ProfilePage extends StatelessWidget {
+class ProfilePage extends ConsumerStatefulWidget {
+  @override
+  ConsumerState<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends ConsumerState<ProfilePage> {
+  bool isLoading = false;
   @override
   Widget build(BuildContext context) {
     return Stack(
-      children:[ SingleChildScrollView(
-        padding:EdgeInsets.only(bottom: 100),
-        child: Column(
-          children: [
-            _buildProfileHeader(),
-            SizedBox(height: 20),
-            Padding(
-              padding: const EdgeInsets.all(15.0),
-              child: Card(
-                color: Colors.white,
-                elevation: 6,
-                shadowColor: Colors.black.withValues(alpha: 0.4),
-                child: Padding(
-                  padding: EdgeInsetsGeometry.all(10),
-                  child: _buildUserInfoCard(),
+      children: [
+        SingleChildScrollView(
+          padding: EdgeInsets.only(bottom: 100),
+          child: Column(
+            children: [
+              _buildProfileHeader(),
+              SizedBox(height: 20),
+              Padding(
+                padding: const EdgeInsets.all(15.0),
+                child: Card(
+                  color: Colors.white,
+                  elevation: 6,
+                  shadowColor: Colors.black.withValues(alpha: 0.4),
+                  child: Padding(
+                    padding: EdgeInsetsGeometry.all(10),
+                    child: _buildUserInfoCard(),
+                  ),
                 ),
               ),
-            ),
-
-          ],
+            ],
+          ),
         ),
-      ),
         Positioned(
           left: 15,
           right: 15,
           bottom: 5,
-          child: _buildLogOutButton(context),
+          child: _buildLogOutButton(),
         ),
-    ]
+      ],
     );
-
-
   }
 
   _buildProfileHeader() {
@@ -140,7 +147,7 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
-  _buildLogOutButton(BuildContext context) {
+  _buildLogOutButton() {
     return Padding(
       padding: const EdgeInsets.all(20.0),
       child: Container(
@@ -151,20 +158,48 @@ class ProfilePage extends StatelessWidget {
         child: MaterialButton(
           height: 50,
           minWidth: double.infinity,
-          onPressed: () {
-        context.go('/login');
-          },
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.logout , color: Colors.white,),
-              SizedBox(width: 10,),
-              Text( "Log Out" ,style: TextStyle(fontSize: 17, color: Colors.white),
-              ),
-            ],
-          ),
+          onPressed: isLoading ? null : _logout,
+          child: isLoading
+              ? SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2.5,
+                  ),
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.logout, color: Colors.white),
+                    SizedBox(width: 10),
+                    Text(
+                      "Log Out",
+                      style: TextStyle(fontSize: 17, color: Colors.white),
+                    ),
+                  ],
+                ),
         ),
       ),
     );
+  }
+
+  Future<void> _logout() async {
+    if (isLoading) return;
+    setState(() {
+      isLoading = true;
+    });
+    try {
+      await ref.read(authProvider.notifier).logout();
+    } catch (error) {
+      if (mounted)
+        AppToast.showError(context: context, message: error.toString());
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
   }
 }
