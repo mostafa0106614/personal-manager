@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 
-
+import 'package:test1/core/network/auth_interceptor.dart';
 
 class DioClient {
   static const String _baseUrl = String.fromEnvironment('SUPABASE_URL');
@@ -17,4 +17,19 @@ class DioClient {
       receiveTimeout: const Duration(seconds: 15),
     ),
   );
+
+  static void initialize({
+    required Future<void> Function(String sessionId) onSessionExpired,
+  }) {
+    if (dio.interceptors.any((item) => item is AuthInterceptor)) {
+      return;
+    }
+
+    dio.interceptors.add(
+      AuthInterceptor(
+        dio,
+        onSessionExpired: onSessionExpired,
+      ),
+    );
+  }
 }

@@ -3,6 +3,7 @@ import 'package:test1/theme/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:test1/router/app_router.dart';
 import 'package:test1/providers/auth_provider.dart';
+import 'package:test1/core/network/dio_client.dart';
 
 void main() {
   runApp(const ProviderScope(child: MyApp()));
@@ -20,6 +21,11 @@ class MyAppState extends ConsumerState<MyApp>{
   @override
   void initState() {
     super.initState();
+    DioClient.initialize(
+      onSessionExpired: (sessionId) {
+        return ref.read(authProvider.notifier).expireSession(sessionId);
+      },
+    );
     WidgetsBinding.instance.addPostFrameCallback((_){
       if (!mounted) return;
       ref.read(authProvider.notifier).restoreSession();
