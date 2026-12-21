@@ -1,15 +1,17 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:test1/data/task_data.dart';
-import 'package:test1/data/user_data.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:test1/providers/task_provider.dart';
 import 'package:test1/pages/add_task_page.dart';
 import 'package:test1/pages/task_details_page.dart';
+import 'package:test1/theme/theme_extensions.dart';
+import 'package:test1/providers/profile_provider.dart';
+import 'package:test1/data/profile_model.dart';
+import 'package:test1/providers/avatar_provider.dart';
 
 class HomePage extends ConsumerStatefulWidget {
-
-
   const HomePage({super.key});
 
   @override
@@ -20,19 +22,29 @@ class HomePage extends ConsumerStatefulWidget {
 
 class HomePageState extends ConsumerState<HomePage> {
   Widget emptySpace = SizedBox(height: 10);
+  ProfileModel? get profile => ref.read(profileProvider).asData?.value;
 
+  String get name => profile?.name ?? 'User';
 
-  int  totalTasks(List<TaskData> tasks) => tasks.length;
+  String get email => profile?.email ?? '';
+
+  String? get avatarUrl => profile?.avatarUrl;
+
+  int totalTasks(List<TaskData> tasks) => tasks.length;
 
   int completedTasks(List<TaskData> tasks) =>
-      tasks.where((task) => task.isCompleted ).length;
+      tasks.where((task) => task.isCompleted).length;
 
   int remainingTasks(List<TaskData> tasks) =>
       tasks.where((task) => !task.isCompleted).length;
 
   @override
   Widget build(BuildContext context) {
-  final tasks = ref.watch(tasksProvider);
+    final avatarAsync = ref.watch(avatarProvider);
+    final profileAsync = ref.watch(profileProvider);
+
+
+    final tasks = ref.watch(tasksProvider);
     return SingleChildScrollView(
       child: Padding(
         padding: const EdgeInsets.all(13.0),
@@ -68,10 +80,27 @@ class HomePageState extends ConsumerState<HomePage> {
             height: 88,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.blue, width: 3),
+              border: Border.all(color: context.colors.primary.withValues(alpha: 0.5), width: 5),
             ),
             child: ClipOval(
-              child: Image.asset("assets/image/cat2.png", fit: BoxFit.cover),
+              child: ref
+                  .watch(avatarProvider)
+                  .when(
+                    data: (file) => file != null
+                        ? Image.file(file, fit: BoxFit.cover)
+                        : Image.asset(
+                            'assets/image/default_avatar.png',
+                            fit: BoxFit.cover,
+                          ),
+                    loading: () => Image.asset(
+                      'assets/image/default_avatar.png',
+                      fit: BoxFit.cover,
+                    ),
+                    error: (_, _) => Image.asset(
+                      'assets/image/default_avatar.png',
+                      fit: BoxFit.cover,
+                    ),
+                  ),
             ),
           ),
           SizedBox(width: 10),
@@ -85,11 +114,11 @@ class HomePageState extends ConsumerState<HomePage> {
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 Text(
-                  "${(UserData.username![0].toUpperCase() + UserData.username!.substring(1))}!",
+                  "${(name[0].toUpperCase() + name.substring(1).split(' ')[0])}!",
                   style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
-                    color: Colors.blue,
+                    color: context.colors.primary,
                   ),
                 ),
                 FittedBox(
@@ -107,7 +136,7 @@ class HomePageState extends ConsumerState<HomePage> {
             child: Icon(
               Icons.assignment_turned_in_outlined,
               size: 80,
-              color: Colors.blue,
+              color: context.colors.primary,
             ),
           ),
         ],
@@ -123,7 +152,7 @@ class HomePageState extends ConsumerState<HomePage> {
           Expanded(
             child: _buildStatisticCard(
               Icons.assignment_rounded,
-              Colors.blue,
+              context.colors.primary,
               totalTasks(tasks),
               "Total Tasks",
             ),
@@ -193,10 +222,14 @@ class HomePageState extends ConsumerState<HomePage> {
               ),
               MaterialButton(
                 onPressed: () {
-context.go('/tasks');                },
+                  context.go('/tasks');
+                },
                 child: Row(
                   children: [
-                    Text("View All", style: TextStyle(color: Colors.blue)),
+                    Text(
+                      "View All",
+                      style: TextStyle(color: context.colors.primary),
+                    ),
                     SizedBox(width: 5),
                     Icon(Icons.arrow_forward_ios_outlined, size: 15),
                   ],
@@ -207,22 +240,25 @@ context.go('/tasks');                },
 
           recentTasks.isEmpty
               ? ListView(
-              shrinkWrap: true,
-              physics: NeverScrollableScrollPhysics(),
-              children: [_buildEmptyTasks()])
+                  shrinkWrap: true,
+                  physics: NeverScrollableScrollPhysics(),
+                  children: [_buildEmptyTasks()],
+                )
               : ListView.builder(
                   shrinkWrap: true,
                   physics: NeverScrollableScrollPhysics(),
                   itemCount: recentTasks.length,
-                  itemBuilder: (context, index) =>
-                      _buildRecentTaskCard(recentTasks[index] , tasks.indexOf(recentTasks[index])),
+                  itemBuilder: (context, index) => _buildRecentTaskCard(
+                    recentTasks[index],
+                    tasks.indexOf(recentTasks[index]),
+                  ),
                 ),
         ],
       ),
     );
   }
 
-  _buildRecentTaskCard(TaskData task , int taskIndex) {
+  _buildRecentTaskCard(TaskData task, int taskIndex) {
     return Container(
       child: Row(
         children: [
@@ -231,7 +267,9 @@ context.go('/tasks');                },
             child: Checkbox(
               value: task.isCompleted,
               onChanged: (value) {
-                ref.read(tasksProvider.notifier).toggleTaskCompletion(taskIndex);
+                ref
+                    .read(tasksProvider.notifier)
+                    .toggleTaskCompletion(taskIndex);
               },
               shape: CircleBorder(),
             ),
@@ -309,7 +347,7 @@ context.go('/tasks');                },
           Center(
             child: Icon(
               Icons.assignment_outlined,
-              color: Colors.blue,
+              color: context.colors.primary,
               size: 120,
             ),
           ),
@@ -344,7 +382,7 @@ context.go('/tasks');                },
       padding: const EdgeInsets.all(10.0),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.blue,
+          color: context.colors.primary,
           borderRadius: BorderRadiusGeometry.circular(30),
         ),
         child: MaterialButton(

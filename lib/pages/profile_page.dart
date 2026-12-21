@@ -1,19 +1,37 @@
 import 'package:flutter/material.dart';
-import 'package:test1/data/user_data.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:test1/providers/auth_provider.dart';
 import 'package:test1/core/utils/app_toast.dart';
+import 'package:test1/providers/avatar_provider.dart';
+import 'package:test1/providers/profile_provider.dart';
+import 'package:test1/data/profile_model.dart';
+import 'package:test1/theme/theme_extensions.dart';
 
 class ProfilePage extends ConsumerStatefulWidget {
+  const ProfilePage({super.key});
   @override
   ConsumerState<ProfilePage> createState() => _ProfilePageState();
 }
 
 class _ProfilePageState extends ConsumerState<ProfilePage> {
+  ProfileModel? get profile => ref.read(profileProvider).asData?.value;
+
+  String get name {
+    final fullName = profile?.name.trim() ?? '';
+
+    if (fullName.isEmpty) return 'User';
+
+    return fullName[0].toUpperCase() + fullName.substring(1);
+  }
+
+  String get email => profile?.email ?? '';
+
+  DateTime? get createdAt => profile?.createdAt;
+
   bool isLoading = false;
   @override
   Widget build(BuildContext context) {
+    ref.watch(profileProvider);
     return Stack(
       children: [
         SingleChildScrollView(
@@ -37,12 +55,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             ],
           ),
         ),
-        Positioned(
-          left: 15,
-          right: 15,
-          bottom: 5,
-          child: _buildLogOutButton(),
-        ),
+        Positioned(left: 15, right: 15, bottom: 5, child: _buildLogOutButton()),
       ],
     );
   }
@@ -61,10 +74,27 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             height: 130,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.blue, width: 5),
+              border: Border.all(color: context.colors.primary.withValues(alpha: 0.5), width: 7),
             ),
             child: ClipOval(
-              child: Image.asset("assets/image/cat2.png", fit: BoxFit.cover),
+              child: ref
+                  .watch(avatarProvider)
+                  .when(
+                    data: (file) => file != null
+                        ? Image.file(file, fit: BoxFit.cover)
+                        : Image.asset(
+                            'assets/image/default_avatar.png',
+                            fit: BoxFit.cover,
+                          ),
+                    loading: () => Image.asset(
+                      'assets/image/default_avatar.png',
+                      fit: BoxFit.cover,
+                    ),
+                    error: (_, _) => Image.asset(
+                      'assets/image/default_avatar.png',
+                      fit: BoxFit.cover,
+                    ),
+                  ),
             ),
           ),
           Expanded(
@@ -73,7 +103,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  "${(UserData.username![0].toUpperCase() + UserData.username!.substring(1))}",
+                  "${(name)}",
                   style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
@@ -87,7 +117,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       Icon(Icons.email, color: Colors.grey),
                       SizedBox(width: 10),
                       Text(
-                        "${UserData.email} ",
+                        "${email} ",
                         style: TextStyle(fontSize: 15, color: Colors.grey),
                       ),
                     ],
@@ -104,17 +134,15 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   _buildUserInfoCard() {
     return Column(
       children: [
+        _buildInfoRow("Full Name", Icons.person, "${(name)}"),
+        SizedBox(height: 15),
+        _buildInfoRow("Email", Icons.email, "${email}"),
+        SizedBox(height: 15),
         _buildInfoRow(
-          "Username",
-          Icons.person,
-          "${(UserData.username![0].toUpperCase() + UserData.username!.substring(1))}",
+          "Joined",
+          Icons.calendar_month_outlined,
+          createdAt?.toLocal().toString().split(' ').first ?? '',
         ),
-        SizedBox(height: 15),
-        _buildInfoRow("Email", Icons.email, "${UserData.email}"),
-        SizedBox(height: 15),
-        _buildInfoRow("Age", Icons.calendar_month, "${UserData.age}"),
-        SizedBox(height: 15),
-        _buildInfoRow("Gender", Icons.wc, "${UserData.selectedGender}"),
       ],
     );
   }
