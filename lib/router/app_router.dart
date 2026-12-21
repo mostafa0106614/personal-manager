@@ -15,38 +15,41 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(authProvider, (previous, next) {
     authNotifier.value = next;
   });
-  final router =  GoRouter(
+  final router = GoRouter(
     refreshListenable: authNotifier,
     initialLocation: '/splash',
 
-    redirect: (context ,state){
+    redirect: (context, state) {
       final authStatus = authNotifier.value;
       final currentPath = state.matchedLocation;
 
-      if (authStatus == AuthStatus.loading){
+      if (authStatus == AuthStatus.loading) {
         return currentPath == '/splash' ? null : '/splash';
       }
-      if (authStatus == AuthStatus.unauthenticated){
-          if (currentPath == '/login' || currentPath == '/register'){
-            return null;
-          }
-          return '/login';
-      }
-      if (authStatus == AuthStatus.authenticated || authStatus == AuthStatus.offline){
-          if (currentPath == '/login' || currentPath == '/register'  || currentPath == '/splash'){
-            return '/home';
-          }
-          if (authStatus == AuthStatus.error) {
-            return currentPath == '/splash' ? null : '/splash';
-          }
+      if (authStatus == AuthStatus.unauthenticated) {
+        if (currentPath == '/login' || currentPath == '/register') {
           return null;
+        }
+        return '/login';
       }
+      if (authStatus == AuthStatus.authenticated ||
+          authStatus == AuthStatus.offline) {
+        if (currentPath == '/login' ||
+            currentPath == '/register' ||
+            currentPath == '/splash') {
+          return '/home';
+        }
+        return null;
+      }
+        if (authStatus == AuthStatus.error) {
+          return currentPath == '/splash' ? null : '/splash';
+        }
 
-      return null ;
+      return null;
     },
 
     routes: [
-      GoRoute(path: '/splash' , builder: (context , state) => const SplashPage()),
+      GoRoute(path: '/splash', builder: (context, state) => const SplashPage()),
       GoRoute(path: '/login', builder: (context, state) => LoginPage()),
       GoRoute(path: '/register', builder: (context, state) => RegisterPage()),
       StatefulShellRoute.indexedStack(
@@ -75,7 +78,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
     ],
-
   );
 
   ref.onDispose(() {
@@ -84,5 +86,4 @@ final routerProvider = Provider<GoRouter>((ref) {
   });
 
   return router;
-}
-);
+});
