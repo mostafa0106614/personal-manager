@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:test1/core/storage/avatar_storage.dart';
+import 'package:test1/core/utils/jwt_utils.dart';
 import 'package:test1/services/auth_services.dart';
 import 'package:test1/core/storage/secure_storage.dart';
 import 'package:dio/dio.dart';
@@ -46,9 +47,9 @@ class AuthNotifier extends Notifier<AuthStatus> {
         state = AuthStatus.authenticated;
       } else {
         await SecureStorage.deleteTokens();
-        try{
-          await SecureStorage.deleteTokens();
-        }finally{
+        try {
+          await ProfileStorage.deleteProfile();
+        } finally {
           await AvatarStorage.deleteAvatar();
         }
         state = AuthStatus.unauthenticated;
@@ -87,6 +88,35 @@ class AuthNotifier extends Notifier<AuthStatus> {
       }
     } finally {
       _isLoggingOut = false;
+    }
+  }
+
+  Future<void> expireSession(String sessionId) async {
+    if (isLoggingOut) return;
+    final generation = _sessionGeneration;
+    final accessToken = await SecureStorage.getAccessToken();
+
+    if (isLoggingOut || _sessionGeneration != generation) return;
+
+    if (accessToken == null ||
+        JwtUtils.getSessionId(accessToken) != sessionId) {
+      return;
+    }
+    _isLoggingOut = true;
+    _sessionGeneration++;
+    try {
+      await _authServices.logout(localOnly: true);
+    } finally {
+      try {
+        await ProfileStorage.deleteProfile();
+      } finally {
+        try {
+          await AvatarStorage.deleteAvatar();
+        } finally {
+          state =AuthStatus.unauthenticated;
+          _isLoggingOut = false;
+        }
+      }
     }
   }
 }

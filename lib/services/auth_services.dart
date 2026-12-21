@@ -4,8 +4,11 @@ import 'package:test1/core/network/dio_client.dart';
 import 'package:test1/core/storage/secure_storage.dart';
 
 class AuthServices {
-  final Dio _dio = DioClient.dio;
+  final Dio _dio;
+  AuthServices({Dio? dio}) : _dio = dio ?? DioClient.dio;
+  static Future<bool>? _refreshFuture;
 
+  static bool _isLoggingOut = false;
   Future<Response<Map<String, dynamic>>> register({
     required String name,
     required String email,
@@ -38,6 +41,14 @@ class AuthServices {
       );
       final accessToken = response.data?['access_token'];
       final refreshToken = response.data?['refresh_token'];
+
+      if (accessToken is! String ||
+          accessToken.isEmpty ||
+          refreshToken is! String ||
+          refreshToken.isEmpty) {
+        throw Exception('Invalid authentication tokens');
+      }
+
       await SecureStorage.saveTokens(
         accessToken: accessToken,
         refreshToken: refreshToken,
@@ -48,22 +59,36 @@ class AuthServices {
     }
   }
 
-  Future<void> logout() async {
-    final accessToken = await SecureStorage.getAccessToken();
+  Future<void> logout({bool localOnly = false}) async {
+    if (_isLoggingOut) return;
+
+    _isLoggingOut = true;
+
+   try {
+     if (_refreshFuture != null) {
+       try {
+         await _refreshFuture!;
+       } catch (_) {
+       }
+     }
+
+      final accessToken = await SecureStorage.getAccessToken();
 
       try {
-    if (accessToken != null && accessToken.isNotEmpty) {
-        await _dio.post(
-          '/auth/v1/logout',
-          queryParameters: {'scope': 'local'},
-          options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
-        );
-      }
-      } on DioException   {
-
-      }finally{
+        if (!localOnly &&accessToken != null && accessToken.isNotEmpty) {
+          await _dio.post(
+            '/auth/v1/logout',
+            queryParameters: {'scope': 'local'},
+            options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+          );
+        }
+      } on DioException {
+      } finally {
         await SecureStorage.deleteTokens();
       }
+    }finally {
+     _isLoggingOut = false;
+   }
 
   }
 
@@ -94,7 +119,7 @@ class AuthServices {
     }
   }
 
-  Future<bool> refreshSession() async {
+  Future<bool> _performRefresh() async {
     final refreshToken = await SecureStorage.getRefreshToken();
     if (refreshToken == null || refreshToken.isEmpty) {
       return false;
@@ -107,15 +132,29 @@ class AuthServices {
       );
       final newAccessToken = response.data?['access_token'];
       final newRefreshToken = response.data?['refresh_token'];
+
+      if (newAccessToken is! String ||
+          newAccessToken.isEmpty ||
+          newRefreshToken is! String ||
+          newRefreshToken.isEmpty) {
+        throw Exception('Invalid authentication tokens');
+      }
       await SecureStorage.saveTokens(
         accessToken: newAccessToken,
         refreshToken: newRefreshToken,
       );
       return true;
     } on DioException catch (error) {
+
       final data = error.response?.data;
       if (data is Map<String, dynamic>) {
         final errorCode = data['error_code'] ?? data['code'];
+
+        if (error.response?.statusCode == 400 &&
+            errorCode == 'validation_failed' &&
+            data['msg'] == 'Refresh token is not valid') {
+          return false;
+        }
 
         switch (errorCode) {
           case 'refresh_token_not_found':
@@ -126,6 +165,19 @@ class AuthServices {
         }
       }
       rethrow;
+    }
+  }
+
+  Future<bool> refreshSession() async {
+    if (_isLoggingOut) return false;
+    if (_refreshFuture != null) {
+      return await _refreshFuture!;
+    }
+    _refreshFuture = _performRefresh();
+    try {
+      return await _refreshFuture!;
+    } finally {
+      _refreshFuture = null;
     }
   }
 }
