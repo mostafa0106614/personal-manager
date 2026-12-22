@@ -191,8 +191,7 @@ Five automated unit tests also passed successfully.
 
 ## Author
 
-Mostafa Saad
-
+BinAlgoTech
 Faculty of Artificial Intelligence — Kafr El-Sheikh University
 
 Flutter Final Project — Personal Manager 2.0
